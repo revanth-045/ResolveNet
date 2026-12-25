@@ -58,3 +58,9 @@ Publish the new local origin in allowed_peers and link its network from repair_a
 Build the Dockerfile once and run it as seven separate web services. Set RESOLVE_SITE to one of resolvenet, retailer, manufacturer, east, west, courier, central. Set RESOLVE_ORIGINS on every service to the same comma-separated list of seven HTTPS origins in exactly that order, without paths or trailing slashes. The host supplies PORT. The process rewrites the compiled site, network links, bridge callers and browser endpoints into a temporary tree. Original files remain unchanged. Local-only additional directory entries require independent HTTPS onboarding.
 
 Use a single instance per site with writable storage at /app/backend/data. Ephemeral hosts reset fictional records when restarted. Use demo data only. Keep credentials out of images, source files and build logs. The optional model connection belongs to the visitor. Test provider discovery and receipt verification across the deployed origins.
+
+## Render free demo
+
+The root render.yaml defines seven free Docker web services with automatic redeployment disabled. Before launch, compare the assigned public hostnames to RESOLVE_ORIGINS. If Render adds a suffix, update the list consistently across all services before testing. Each service uses an ephemeral local database. Reservations can disappear on sleep or restart. The seven sites share the workspace's free hours. Never select a paid plan for this demo.
+
+Verify all seven manifests are reachable over HTTPS, then repeat the guided budget and backup tests. Check the dashboard's full agent log for a successful retailer, manufacturer, quote and pickup response. Verify two fictional confirmations. A local receipt after restart is historical and does not guarantee the provider still has a record.

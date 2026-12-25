@@ -1,0 +1,85 @@
+services:
+  - type: web
+    name: rn045-resolvenet-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: resolvenet
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-retailer-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: retailer
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-manufacturer-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: manufacturer
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-east-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: east
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-west-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: west
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-courier-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: courier
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"
+  - type: web
+    name: rn045-central-a71c
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /agent-manifest.json
+    envVars:
+      - key: RESOLVE_SITE
+        value: central
+      - key: RESOLVE_ORIGINS
+        value: "https://rn045-resolvenet-a71c.onrender.com,https://rn045-retailer-a71c.onrender.com,https://rn045-manufacturer-a71c.onrender.com,https://rn045-east-a71c.onrender.com,https://rn045-west-a71c.onrender.com,https://rn045-courier-a71c.onrender.com,https://rn045-central-a71c.onrender.com"

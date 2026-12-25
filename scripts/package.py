@@ -14,7 +14,7 @@ with ZipFile(target,'w',ZIP_DEFLATED) as bundle:
             if f.name.startswith('.env') or '.sqlite' in f.name or f.suffix in {'.db','.pyc','.key','.pem','.log'}:
                 continue
             bundle.write(f,Path('ResolveNet')/rel)
-    for name in ['README.md','Start-ResolveNet.command','start.sh','Dockerfile','.dockerignore','compose.yaml','.gitignore']:
+    for name in ['README.md','Start-ResolveNet.command','start.sh','Dockerfile','.dockerignore','compose.yaml','render.yaml','.gitignore']:
         bundle.write(root/name,'ResolveNet/'+name)
 with ZipFile(target) as bundle:
     assert bundle.testzip() is None

@@ -87,6 +87,8 @@ function App({tools:[planner,peer,booking,intelligence]}){
    if(locked.current)return
    locked.current=true;setBusy(true);setError('');setEvents([])
    try{
+     if(!form.consent)throw Error('Approve sharing before connecting.')
+     await peer.prepare(['retailer','manufacturer','courier',...planner.repairSites(form.extra||form.backup)],log)
      const p=await planner.planRepair(form,peer.query,log,live?intelligence.liveRouter(coordinator(),log):null,planner.discover)
      setPlan(p);setFollow('');setSlot(form.window==='any'?p.pickup.slots[0]:p.pickup.slots.find(t=>t.includes(form.window==='morning'?'09–':'14–'))||'');setChosen(planner.ranked(p,form.budget,form.priority)[0]?.provider||'')
    }catch(err){setError(err.message)}
@@ -135,6 +137,7 @@ function App({tools:[planner,peer,booking,intelligence]}){
  <div className="panel">
  {preview&&<div className="callout">Comparison only · Your saved receipt is unchanged. <button className="outline" disabled={busy} onClick={()=>{setPreview(false);setOrder(read());edit();setLive(false);setFollow('')}}>Return to receipt</button></div>}
  {stage===0&&<form onSubmit={compare}><fieldset disabled={busy}>
+ {location.protocol==='https:'&&<p className="callout">Public demo · Use fictional details only. Services may take a minute to wake up. Demo reservations reset when services restart.</p>}
  <div className="eyebrow">01 / Repair request</div><h1>What needs fixing?</h1>
  <p>Describe the problem or use a sample request. Confirm the detected fields below. These determine your plan.</p>
  <textarea aria-label="Repair goal" value={text} onChange={e=>{resetGoal(e.target.value)}}/>

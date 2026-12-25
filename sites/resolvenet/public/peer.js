@@ -11,6 +11,20 @@ export const directoryReady=await loadPublishedRepairs().then(()=>true,()=>false
 export const origins=Object.fromEntries(Object.entries(directory).map(([name,entry])=>[name,entry.port]))
 export const originOf=siteOrigin
 
+// Warm public services in parallel before the runtime's shorter tool deadlines.
+// Only request metadata for sites explicitly included in the visitor's lookup.
+export async function prepare(ids,log){
+  if(location.protocol!=='https:')return
+  await Promise.all(ids.map(async id=>{
+    log(id,'Connecting to demo service…')
+    try{
+      const r=await fetch(originOf(id)+'/agent-manifest.json',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(90000)})
+      if(!r.ok)throw Error()
+      log(id,'Service ready')
+    }catch{log(id,'Service slow or unavailable')}
+  }))
+}
+
 export async function query(peer,action,data){
   if(!Object.hasOwn(origins,peer)) throw Error('Unknown provider')
   const origin=originOf(peer)

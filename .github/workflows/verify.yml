@@ -38,3 +38,12 @@ jobs:
             node checker/conformance/check_site.mjs "http://localhost:$port/" --local-site --scripted-only || failures=1
           done
           exit "$failures"
+      - name: Capture fictional dashboard for the submission
+        run: |
+          google-chrome --headless --window-size=1440,1050 --virtual-time-budget=5000 --screenshot="$PWD/ResolveNet.png" http://localhost:3000/
+          test -s ResolveNet.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ResolveNet-dashboard
+          path: ResolveNet.png
+          retention-days: 30

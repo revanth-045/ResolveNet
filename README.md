@@ -48,4 +48,10 @@ For conditional recovery enter “My Pro 16 screen stopped working, no physical 
 
 On an interrupted write, verify and resume with the same reference. If pickup explicitly declines after repair confirmation, **Cancel confirmed demo repair** releases the repair before replanning. Unverified pickup requires reconciliation first. There is one courier in this demo.
 
-Run sh scripts/check.sh in a second terminal while the seven sites are running. The official Stage 1 checker is separate. Its local file checks passed, but its browser process exited with SIGABRT on this Mac. Full official conformance remains unverified.
+Run sh scripts/check.sh in a second terminal while the seven sites are running. The official Stage 1 checker is separate. Its local file checks passed, but its browser process exited with SIGABRT on this Mac. The Linux workflow passed the scripted page checks. Public live conformance remains unverified.
+
+## Release verification
+
+GitHub Actions builds the sites, runs the application tests and runs the Cognizant checker against all seven local origins with scripted model responses. The workflow also saves a dashboard screenshot using fictional data. Public URL and live model checks remain separate.
+
+The Render Blueprint in render.yaml targets free demo instances. See [hosting notes](docs/DEPLOYMENT.md) for cold starts and storage limitations.

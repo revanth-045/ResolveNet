@@ -24,4 +24,4 @@ Add a public HTTPS project URL, screenshot files and the entrant’s own public 
 
 ## Judge walkthrough
 
-Choose Expired warranty, set the budget to ₹2,000 and enable the conditional backup quote. Approve the read-only lookup and open the activity log. Metro Fix should be selected at ₹1,999 including pickup. Pick an afternoon window and review the two fictional reservations. Approve the demo bookings and reload to verify the saved receipt. No key is required for this walkthrough. Optional live planning uses a visitor-configured model.
+Choose the ₹2,000 challenge. The backup quote is enabled for this sample. Approve the read-only lookup and open the activity log. Metro Fix should be selected at ₹1,999 including pickup. Pick an afternoon window and review the two fictional reservations. Approve the demo bookings and reload to verify the saved receipt. No key is required for this walkthrough. Optional live planning uses a visitor-configured model.

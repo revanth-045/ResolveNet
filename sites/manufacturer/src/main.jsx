@@ -43,7 +43,7 @@ function Warranty() {
         <div aria-live="polite">{result && <article><strong>{result.status}</strong> · {result.reason}
           {result.expires_on && <div>Warranty end date · {result.expires_on}</div>}</article>}</div>
       </form>
-      <h2>Warranty assistant</h2><p>{runtime}</p><div id="agent-app"/>
+      <details className="optional"><summary>Warranty assistant · Optional AI settings</summary><p>{runtime}</p><div id="agent-app"/></details>
     </main>
   </>
 }

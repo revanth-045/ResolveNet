@@ -10,7 +10,7 @@ const key='resolvenet-local-booking-v1'
 const save=o=>localStorage.setItem(key,JSON.stringify(o))
 const read=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 const steps=['Request','Compare','Review','Receipt']
-const examples=['Fix my Air 14 display as soon as possible under ₹2,000','Cheapest Pro 16 screen repair under ₹3,000','My Air 14 screen cracked. Budget ₹3,000']
+const examples=['Fix my Air 14 display as soon as possible under ₹2,000','My Pro 16 display stopped working. Budget ₹2,000. Afternoon pickup.','My Air 14 screen cracked. Budget ₹3,000']
 function Laptop(){
  return <svg viewBox="0 0 240 160" width="195" aria-hidden="true">
   <defs><linearGradient id="screen" x2="1" y2="1"><stop stopColor="#13695e"/><stop offset="1" stopColor="#092a2e"/></linearGradient></defs>
@@ -34,6 +34,7 @@ function App({tools:[planner,peer,booking,intelligence]}){
  const [preview,setPreview]=useState(false)
  const [order,setOrder]=useState(read)
  const [modelChoice,setModelChoice]=useState('')
+ const [connected,setConnected]=useState(false)
  const [google,setGoogle]=useState(false)
  function coordinator(){
    const e=engine.current
@@ -124,29 +125,42 @@ function App({tools:[planner,peer,booking,intelligence]}){
    finally{locked.current=false;setBusy(false)}
  }
  useEffect(()=>{startChat()},[])
+ function openAssistant(){
+   const panel=document.getElementById('assistant')
+   panel.open=true
+   panel.querySelector('summary').focus({preventScroll:true})
+   panel.scrollIntoView({block:'start'})
+ }
+ function example(i){
+   const goal=examples[i]
+   setText(goal);setLive(false);setFollow('')
+   update({...initial,...planner.parseGoal(goal),backup:i===1})
+ }
  async function startChat(){
    setAi('Starting assistant…')
-   try{const runtime=await load('/runtime/index.js'); engine.current=(await runtime.boot('#agent-app',{originUrl:location.origin})).engine;setGoogle(new URL(engine.current.top.llm.baseUrl,location.origin).hostname==='generativelanguage.googleapis.com');setAi('Live chat requires a model provider. Use only fictional data.')}
+   try{const runtime=await load('/runtime/index.js'); engine.current=(await runtime.boot('#agent-app',{originUrl:location.origin})).engine;setConnected(Boolean(engine.current.publisherFundedLLM||(engine.current.byokKey&&engine.current.byokKey!=='demo')));setGoogle(new URL(engine.current.top.llm.baseUrl,location.origin).hostname==='generativelanguage.googleapis.com');setAi('The repair form works without setup. For live chat and AI planning, connect your own provider here. Only enter fictional repair details.')}
    catch{setAi('Chat unavailable. The guided flow remains available.')}
  }
  return <>
- <header><div className="wrap nav"><div className="logo"><span>⌁</span>ResolveNet</div><div className="right"><small>Hyderabad · Demo</small><button className="outline" onClick={()=>document.getElementById('assistant').scrollIntoView({behavior:'smooth'})}>Ask assistant ↗</button></div></div></header>
+ <header><div className="wrap nav"><div className="logo"><span>⌁</span>ResolveNet</div><div className="right"><small>Hyderabad · Demo</small><button className="outline" onClick={()=>openAssistant()}>AI settings</button></div></div></header>
  <main className="wrap">
  <div className="progress">{steps.map((label,i)=><div className={i<=stage?'active':''} key={label}><i>{i<stage?'✓':i+1}</i>{label}</div>)}</div>
  <div className="columns">
  <div className="panel">
  {preview&&<div className="callout">Comparison only · Your saved receipt is unchanged. <button className="outline" disabled={busy} onClick={()=>{setPreview(false);setOrder(read());edit();setLive(false);setFollow('')}}>Return to receipt</button></div>}
  {stage===0&&<form onSubmit={compare}><fieldset disabled={busy}>
- {location.protocol==='https:'&&<p className="callout">Public demo · Use fictional details only. Services may take a minute to wake up. Demo reservations reset when services restart.</p>}
+
  <div className="eyebrow">01 / Repair request</div><h1>What needs fixing?</h1>
- <p>Describe the problem or use a sample request. Confirm the detected fields below. These determine your plan.</p>
+ <p>Compare repair and pickup costs across Hyderabad. Choose a sample or describe your laptop problem.</p>
  <textarea aria-label="Repair goal" value={text} onChange={e=>{resetGoal(e.target.value)}}/>
- <div className="chips">{['Display fault','Expired warranty','Cracked screen'].map((s,i)=><button key={s} type="button" onClick={()=>{resetGoal(examples[i])}}>{s}</button>)}</div>
+ <div className="chips">{['Covered repair','₹2,000 challenge','Cracked screen'].map((s,i)=><button key={s} type="button" onClick={()=>example(i)}>{s}</button>)}</div>
+ {connected&&<>
  {google&&<label>Planning model<select value={modelChoice} onChange={e=>{setModelChoice(e.target.value);setLive(false);setFollow('');update({})}}><option value="">Saved Google model</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option></select></label>}
  <p>Optional AI sends your fictional request and planning details, including quote amounts, to your configured model. Uses API quota.</p>
  {live&&<input aria-label="Follow-up" placeholder="Change budget to ₹3,000" value={follow} onChange={e=>setFollow(e.target.value)}/>}
  <button type="button" className="outline" disabled={!(live?follow:text).trim()} onClick={analyze}>{analyzing?'Analyzing…':live?'Apply follow-up':'Analyze with AI'}</button>
  {live&&<button type="button" className="outline" onClick={()=>{setLive(false);setFollow('');update({})}}>Use guided mode</button>}
+ </>}
  <p role="status">{!form.invoice||!form.issue||form.budget===''?'Please specify '+[!form.invoice&&'device',!form.issue&&'issue',form.budget===''&&'budget'].filter(Boolean).join(', ')+'.':live?'AI planning enabled. Review the fields before continuing.':''}</p>
  <div className="fields">
  <label>Device<select required value={form.invoice} onChange={e=>update({invoice:e.target.value},true)}><option disabled value="">Choose…</option>{Object.entries(planner.devices).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -159,6 +173,7 @@ function App({tools:[planner,peer,booking,intelligence]}){
  <label className="check"><input type="checkbox" checked={form.extra} onChange={e=>update({extra:e.target.checked,backup:false,consent:false})}/>Include {planner.repairSites(true).filter(k=>!planner.repairSites(false).includes(k)).map(k=>names[k]).join(', ')} for additional quotes</label>
  {!form.extra&&<label className="check"><input type="checkbox" checked={form.backup} onChange={e=>update({backup:e.target.checked})}/>Ask {planner.repairSites(true).filter(k=>!planner.repairSites(false).includes(k)).map(k=>names[k]).join(", ")} for backup quotes only if no standard repair fits my budget</label>}
  <label className="check consent"><input type="checkbox" required checked={form.consent} onChange={e=>update({consent:e.target.checked})}/><span>Allow Orbit Store to verify this invoice and Orbit Care to check its serial, purchase date and issue. {planner.repairSites(form.extra||form.backup).map(k=>names[k]).join(', ')} and Swift Pickup get only the model, issue and coverage status.</span></label>
+ {location.protocol==='https:'&&<small className="notice">Fictional data only. Services may take a minute to wake up. Demo bookings can reset on restart.</small>}
  <button className="primary" type="submit" disabled={live&&!!follow.trim()}>{analyzing?'Waiting for AI…':busy?'Contacting providers…':'Find repair options →'}</button>
  </fieldset></form>}
  {stage===1&&<>
@@ -199,20 +214,25 @@ function App({tools:[planner,peer,booking,intelligence]}){
  {error&&<p role="alert">{error}</p>}
  </div>
  <aside><div className="hero"><div className="eyebrow">Device care / Hyderabad</div><Laptop/><strong>{order?.model||planner.devices[form.invoice]}</strong><small>Demo device · Orbit Store</small></div>
- <div className="panel trace"><h3>Agent activity</h3><small>{(order?.mode||plan?.mode)==='fallback'?'AI unavailable · Guided fallback':(order?order.mode==='live':live)?'AI coordinator enabled':'Guided mode · No model key needed'}</small>
+ <div className="panel trace"><h3>Agent activity</h3><small>{(order?.mode||plan?.mode)==='fallback'?'AI unavailable · Guided fallback':(order?order.mode==='live':live)?'AI coordinator enabled':'Guided mode · Live provider checks'}</small>
  {events.length>0&&<div className="flow" aria-label="Agent workflow">
  {['retailer','manufacturer',...planner.repairSites(form.extra||form.backup),'courier','validator'].map(id=>{
  const last=events.findLast(e=>e.id===id)
  return <div key={id} className={'node '+(!last?'waiting':/Verifying|Checking|Sending|Retrying/.test(last.msg)&&busy?'working':'done')}>{names[id]}<small>{last?.msg||'Waiting'}</small></div>
  })}</div>}
- {events.length===0?<p>{order?'Saved booking loaded.':'Activity appears here after you approve the lookup.'}</p>:<ol aria-live="polite">{Object.entries(Object.fromEntries(events.map(e=>[e.id,e.msg]))).map(([id,msg])=><li key={id}><b>{names[id]}</b><small>{msg}</small></li>)}</ol>}
+ {events.length===0?(order?<p>Saved booking loaded.</p>:<>
+ <div className="route"><b>1 · Verify the purchase</b><small>Orbit Store sends the serial number and purchase date for a warranty check.</small>
+ <b>2 · Compare repair quotes</b><small>Shops see the model, issue and coverage decision. Your invoice stays private.</small>
+ <b>3 · Check pickup and total</b><small>Swift Pickup adds its fee before you review the plan. Only you can approve bookings.</small></div>
+ {stage===0&&<button className="scenario" disabled={busy} onClick={()=>example(1)}>Try the ₹2,000 challenge →<small>See how a backup shop can bring an expired-warranty repair within budget.</small></button>}
+ </>):<ol aria-live="polite">{Object.entries(Object.fromEntries(events.map(e=>[e.id,e.msg]))).map(([id,msg])=><li key={id}><b>{names[id]}</b><small>{msg}</small></li>)}</ol>}
  {events.length>0&&<details><summary>Full activity log</summary>{events.map((e,i)=><p key={i}>{names[e.id]} · {e.msg}</p>)}</details>}</div>
  </aside></div>
- <footer>Local demonstration · Fictional records only<span>{Object.entries(peer.origins).map(([id])=><a key={id} href={peer.originOf(id)} target="_blank" rel="noreferrer">{names[id]} ↗</a>)}</span></footer>
+ <footer>ResolveNet · Fictional records only<span>{Object.entries(peer.origins).map(([id])=><a key={id} href={peer.originOf(id)} target="_blank" rel="noreferrer">{names[id]} ↗</a>)}</span></footer>
  </main>
- <section className="wrap panel" id="assistant">
- <h2>Repair assistant</h2>
- <p>{ai}</p><div id="agent-app"/></section>
+ <details className="wrap panel" id="assistant">
+ <summary>Optional AI chat &amp; advanced settings</summary>
+ <p>{ai}</p><div id="agent-app"/></details>
  </>
 }
 kit.then(tools=>createRoot(document.querySelector('#root')).render(<App tools={tools}/>)).catch(()=>{document.querySelector('#root').textContent='Unable to load the dashboard. Refresh to retry.'})

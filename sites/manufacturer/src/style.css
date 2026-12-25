@@ -14,3 +14,5 @@ fieldset button{background:#086459;color:white;cursor:pointer;font-weight:600}
 article{padding:15px;background:#e5f4ee;border-radius:9px;margin-top:14px}
 article strong{text-transform:capitalize}
 #agent-app{--ns-primary:#0f766e;--ns-accent:#0f766e}
+
+.optional{margin:24px 0}.optional>summary{cursor:pointer;font-weight:600;padding:14px 0;color:#21584f}

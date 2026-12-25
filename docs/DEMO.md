@@ -6,7 +6,7 @@ Use fictional data only. Record the browser with your own voice. This walkthroug
 
 “My laptop screen stopped working. Before I can book a repair, I need my receipt, a warranty decision, a repair quote and a pickup time. ResolveNet helps me coordinate those services from one place.”
 
-Show the dashboard, pick Display fault, review the fields and approve the read-only lookup.
+Show the dashboard, pick Covered repair, review the fields and approve the read-only lookup.
 
 ## 15–40 seconds · The handoff
 
@@ -18,7 +18,7 @@ Show the activity log and expand it. Explain that the guided mode scripts tool s
 
 “The first shop has no matching part. Another can repair it under warranty. Now watch what happens when I switch to my older laptop.”
 
-Edit the request, select Expired warranty and set the budget to 2000. Approve the lookup. Both totals exceed the budget, so review is disabled.
+Edit the request, select ₹2,000 challenge and turn off backup quotes. Approve the lookup. Both totals exceed the budget, so review is disabled.
 
 ## 65–95 seconds · Choice and verification
 

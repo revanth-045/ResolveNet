@@ -11,7 +11,7 @@ form button{background:#125e50;color:white;cursor:pointer}output{display:block;m
 <label>Issue<select name="issue"><option value="display_fault">Display defect</option><option value="accidental_damage">Accidental damage</option><option value="liquid_damage">Liquid damage</option></select></label>
 <button>Check availability and price</button><output aria-live="polite"></output></form>
 <p>Estimates exclude warranty discounts. Use ResolveNet for verified pricing and booking.</p>
-<div id="agent-app"></div>
+<details><summary style="cursor:pointer;font-weight:600;padding:16px 0">Service assistant · Optional AI settings</summary><div id="agent-app"></div></details>
 <script type="module">
 import {api} from './site-actions.js'
 import {boot} from './runtime/index.js'

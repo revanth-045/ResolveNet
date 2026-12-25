@@ -67,7 +67,7 @@ function Purchases() {
           </> : 'No purchases found.'}
         </section>
       </div>
-      <h2>Purchase assistant</h2><p>{runtime}</p><div id="agent-app"/>
+      <details className="optional"><summary>Purchase assistant · Optional AI settings</summary><p>{runtime}</p><div id="agent-app"/></details>
     </main>
   </>
 }

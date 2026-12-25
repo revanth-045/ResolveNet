@@ -53,3 +53,11 @@ footer{margin:28px 0 38px;flex-wrap:wrap;font-size:12px;color:#557268}footer spa
 .node:last-child{grid-column:1/-1;background:#e1f3e9}
 @keyframes working{to{box-shadow:0 0 0 3px #78d5ae}}
 @media(prefers-reduced-motion:reduce){.node.working{animation:none;border-color:green}}
+#assistant{padding:18px 24px}
+#assistant>summary{font-weight:600;font-size:15px;color:#315849}
+.route{display:grid;gap:4px;margin:10px 0 18px}
+.route b{margin-top:12px;font-size:14px}
+.scenario{width:100%;background:#164b3f;color:#deffa7;padding:16px;text-align:left;font-size:15px;font-weight:650;border-radius:14px}
+.scenario small{color:#e3f1e9;margin-top:6px;line-height:1.45}
+.notice{margin:12px 0}
+.chips button:nth-child(2){background:#e2f5cd;color:#154c3b;border-color:#b9d7a7}

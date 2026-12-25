@@ -1,0 +1,72 @@
+{
+  "brand": "Orbit Care Assistant",
+  "networks": [
+    {
+      "name": "manufacturer",
+      "front_man": "warranty_assistant",
+      "hocon": "./manufacturer.network.json",
+      "description": "Check a laptop warranty using a serial number, purchase date and issue.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Is OA14-HYD-26031 purchased on 2026-03-12 covered for a display defect?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "manufacturer",
+    "front_man": "warranty_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "manufacturer",
+        "front_man": "warranty_assistant",
+        "aliases": [
+          "manufacturer",
+          "warranty_assistant"
+        ],
+        "url": "manufacturer"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "check_coverage"
+    ],
+    "bridge": "./bridge/action-bridge.html"
+  }
+}

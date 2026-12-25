@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "resolvenet",
+      "front_man": "repair_assistant",
+      "aliases": [
+        "resolvenet",
+        "repair_assistant"
+      ],
+      "url": "resolvenet"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

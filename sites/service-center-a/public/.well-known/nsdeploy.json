@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "east",
+      "front_man": "east_assistant",
+      "aliases": [
+        "east",
+        "east_assistant"
+      ],
+      "url": "east"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

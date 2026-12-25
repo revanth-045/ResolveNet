@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Provider desk</title>
+<style>
+body{margin:auto;background:#f5f6f3;font:16px/1.5 system-ui;color:#18332c;max-width:780px;padding:4vw}
+h1{letter-spacing:-.045em;font-size:42px;margin:20px 0 0}a{color:#00695c}
+form,#agent-app{background:white;border:1px solid #dce3de;border-radius:18px;padding:24px;margin-top:18px}
+form label{display:block;margin-bottom:18px}form select,form button{padding:12px;font:inherit;border-radius:9px;border:1px solid #ccd5ce;width:100%;background:white;display:block;margin-top:5px}
+form button{background:#125e50;color:white;cursor:pointer}output{display:block;margin-top:14px}
+</style></head><body>
+<a href="http://localhost:3000">← ResolveNet</a><h1>Metro Fix</h1><p>Jubilee Hills · Fictional service desk</p>
+<form><label>Device<select name="model"><option>Orbit Air 14</option><option>Orbit Pro 16</option></select></label>
+<label>Issue<select name="issue"><option value="display_fault">Display defect</option><option value="accidental_damage">Accidental damage</option><option value="liquid_damage">Liquid damage</option></select></label>
+<button>Check availability and price</button><output aria-live="polite"></output></form>
+<p>Estimates exclude warranty discounts. Use ResolveNet for verified pricing and booking.</p>
+<div id="agent-app"></div>
+<script type="module">
+import {api} from './site-actions.js'
+import {boot} from './runtime/index.js'
+const form=document.querySelector('form')
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const out=form.querySelector('output')
+ out.textContent='Checking…'
+ try{const q=await api('quote',{...Object.fromEntries(new FormData(form)),covered:false})
+ out.textContent=q.available?'₹'+q.amount+' · '+q.slots.join(' / '):q.reason}
+ catch{out.textContent='Provider unavailable. Please retry.'}
+}
+boot('#agent-app',{originUrl:location.origin}).catch(()=>{document.getElementById('agent-app').textContent='Assistant offline'})
+</script></body></html>

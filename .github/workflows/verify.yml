@@ -1,0 +1,40 @@
+name: ResolveNet checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and run local tests
+        run: |
+          sh scripts/build.sh
+          sh start.sh > /tmp/resolve-start.log 2>&1 &
+          for n in {1..90}; do
+            if curl -fsS http://localhost:3000/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          sh scripts/check.sh
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 183e40635453609d9cd9cde841c3d2017bf65131
+          path: checker
+          persist-credentials: false
+      - name: Run official scripted page checks
+        run: |
+          failures=0
+          for port in {3000..3006}; do
+            node checker/conformance/check_site.mjs "http://localhost:$port/" --local-site --scripted-only || failures=1
+          done
+          exit "$failures"

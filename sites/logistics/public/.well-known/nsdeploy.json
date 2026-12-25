@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "courier",
+      "front_man": "courier_assistant",
+      "aliases": [
+        "courier",
+        "courier_assistant"
+      ],
+      "url": "courier"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

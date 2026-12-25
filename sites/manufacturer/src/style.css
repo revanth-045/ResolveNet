@@ -1,0 +1,16 @@
+body{margin:0;background:#f4f6f6;color:#142e33;font:16px/1.5 system-ui,sans-serif}
+header{background:#103b3b;color:white}
+header div,main{width:min(760px,92%);margin:auto}
+header div{height:72px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+header b{font-size:22px}
+main{padding:30px 0}
+main>h1,main>h2{letter-spacing:-.035em;margin-bottom:4px}
+main>p{color:#52696c;margin:4px 0 20px}
+main>form,#agent-app{background:white;border:1px solid #d6e0df;border-radius:16px;padding:22px;margin-bottom:32px}
+fieldset{padding:0;border:0;min-width:0;margin:0}
+fieldset label{display:block;font-weight:600;margin-bottom:16px}
+fieldset :is(input,select,button){display:block;box-sizing:border-box;width:100%;font:inherit;font-weight:400;border:1px solid #adc2bf;border-radius:9px;padding:11px;background:white;margin-top:5px}
+fieldset button{background:#086459;color:white;cursor:pointer;font-weight:600}
+article{padding:15px;background:#e5f4ee;border-radius:9px;margin-top:14px}
+article strong{text-transform:capitalize}
+#agent-app{--ns-primary:#0f766e;--ns-accent:#0f766e}

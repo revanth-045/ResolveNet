@@ -1,0 +1,73 @@
+{
+  "brand": "Circuit Works",
+  "networks": [
+    {
+      "name": "east",
+      "front_man": "east_assistant",
+      "hocon": "./east.network.json",
+      "tags": [
+        "agentified-website"
+      ],
+      "description": "Check parts and repair fees at Circuit Works.",
+      "sample_queries": [
+        "What is the price for an Orbit Pro 16 display defect without warranty?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only listed demonstration partners."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "east",
+    "front_man": "east_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "east",
+        "front_man": "east_assistant",
+        "aliases": [
+          "east",
+          "east_assistant"
+        ],
+        "url": "east"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "quote",
+      "lookup"
+    ],
+    "bridge": "./bridge/action-bridge.html"
+  }
+}

@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f1;color:#193730;font:15px/1.5 system-ui,sans-serif}
+.wrap{width:min(1120px,93%);margin:auto}
+header{background:#fff;border-bottom:1px solid #dee5df}
+.nav,.right,.actions,.line,.quote,footer,.progress,.progress>div,.logo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav{height:78px}.logo{font-weight:750;font-size:23px;letter-spacing:-1px}.logo span{background:#164b3f;color:#cefa8a;border-radius:12px;width:38px;height:38px;display:grid;place-content:center;font-size:34px}
+small{display:block;font-size:13px;color:#59716b;font-weight:450}
+.progress{margin:30px 0;justify-content:start;gap:clamp(18px,6vw,80px)}
+.progress>div{color:#677871;font-weight:600;font-size:14px}
+.progress i{border:1px solid #c3d0c9;display:grid;place-content:center;font:normal 13px system-ui;width:27px;height:27px;border-radius:50%}
+.progress .active{color:#165345}.active i{color:white;background:#165345}
+.columns{display:grid;grid-template-columns:1.85fr 1fr;gap:24px;align-items:start}
+.panel,.hero{background:white;border:1px solid #dce4dc;border-radius:22px;padding:clamp(20px,3vw,38px);box-shadow:0 4px 14px #12332204;min-width:0}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+.eyebrow{text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:700;color:#447368}
+h1{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.05em;line-height:1.1;margin:13px 0}
+p{color:#536d65;margin:10px 0 20px}
+main :is(select,input,textarea),button{font:inherit;color:inherit}
+main :is(select,input:not([type=checkbox]),textarea){border:1px solid #cddbd3;background:#fbfcfa;padding:12px 14px;border-radius:12px;display:block;width:100%;margin-top:6px;font-weight:450}
+textarea{resize:vertical;height:88px}
+button{cursor:pointer;border:none;background:white;font-weight:600}
+button:disabled{cursor:not-allowed;opacity:.66}
+.outline,.chips button{padding:10px 15px;border:1px solid #cfdbd3;border-radius:10px;font-size:14px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 24px}.chips button{border-radius:30px;font-size:12px;padding:7px 11px}
+button:hover:not(:disabled){filter:brightness(.94)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-bottom:20px}
+main label{font-size:14px;font-weight:620;min-width:0}.check{display:flex;align-items:start;gap:10px;margin:15px 0;font-weight:500}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:#126454;margin:2px 0}
+.consent{color:#4c655e;font-size:13px;font-weight:400}
+.primary{background:#145745;color:white;padding:15px 22px;border-radius:12px;margin-top:10px}
+fieldset .primary{width:100%}
+.hero{background:linear-gradient(133deg,#174a40,#0c322f);color:white;display:flex;flex-direction:column}
+.hero strong{font-size:22px;letter-spacing:-.6px}.hero small{color:#cae5dc}.hero .eyebrow{color:#cef69c}
+.hero svg{align-self:center;margin:14px auto;max-width:95%}.trace{margin-top:20px;padding:25px}
+h3{margin:0 0 6px;font-size:19px}.trace p{font-size:14px;margin-bottom:0}
+ol{padding:0 0 0 14px;border-left:2px solid #c6e1ce;list-style:none}
+li{margin:15px 0;position:relative}li:before{content:'';position:absolute;width:10px;height:10px;background:#258465;left:-20px;top:6px;border-radius:50%}
+summary{cursor:pointer;font-size:13px}.callout{background:#e7f3eb;padding:16px;border-radius:12px;margin:14px 0}
+.quote{border:1px solid #cadad2;margin:12px 0;padding:17px;width:100%;text-align:left;border-radius:14px}
+.quote span:last-child{text-align:right}.selected{border:2px solid #16634c;background:#f2faf5}.actions{margin-top:22px;flex-wrap:wrap}.actions button{margin:0}
+.line{padding:20px 0;border-bottom:1px solid #e1e8e3;overflow-wrap:anywhere}.total{font-size:22px;font-weight:bold}
+[role=alert]{color:#943710;background:#fff1df;border-radius:10px;padding:12px;margin:15px 0}
+footer{margin:28px 0 38px;flex-wrap:wrap;font-size:12px;color:#557268}footer span{display:flex;flex-wrap:wrap;gap:12px}a{color:inherit}
+#assistant{margin-bottom:50px;scroll-margin-top:20px}#assistant h2{margin:0}#agent-app{--ns-primary:#145745;--ns-accent:#145745}
+@media(max-width:760px){.columns{grid-template-columns:1fr}.progress{justify-content:space-between;gap:4px}.progress>div{font-size:12px;gap:5px;flex-direction:column}.right small{display:none}.nav{height:68px}.fields{grid-template-columns:1fr}.hero{display:none}.trace{margin-top:0}.logo{font-size:19px;gap:7px}.outline{padding:9px}.line{font-size:14px}.progress{margin:18px 0}}
+.flow{background:#f4f7f4;color:#215545;padding:13px;border-radius:12px;text-align:center;font-size:12px;font-weight:600;margin-top:15px}
+.flow .arrow{color:#62907d}
+.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.node{background:white;border:1px solid #abcbbf;border-radius:9px;padding:8px;overflow-wrap:anywhere}
+.node small{display:block;margin-top:5px;font-weight:400}
+.node.waiting{opacity:.65}
+.node.working{animation:working 1s infinite alternate}
+.node:last-child{grid-column:1/-1;background:#e1f3e9}
+@keyframes working{to{box-shadow:0 0 0 3px #78d5ae}}
+@media(prefers-reduced-motion:reduce){.node.working{animation:none;border-color:green}}

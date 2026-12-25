@@ -1,0 +1,10 @@
+services:
+  demo:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000-3006:3000-3006"
+    volumes:
+      - demo-data:/app/backend/data
+volumes:
+  demo-data:

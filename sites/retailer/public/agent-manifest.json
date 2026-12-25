@@ -1,0 +1,77 @@
+{
+  "brand": "Orbit Purchase Assistant",
+  "networks": [
+    {
+      "name": "retailer",
+      "front_man": "purchase_assistant",
+      "hocon": "./retailer.network.json",
+      "description": "Find laptop purchases, retrieve invoices and check coverage with Orbit Care.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which laptops did I buy?",
+        "Show the invoice for my Orbit Air 14.",
+        "Check my Air 14 for a display defect."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:3002"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only the local Orbit Care demonstration site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "retailer",
+    "front_man": "purchase_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "retailer",
+        "front_man": "purchase_assistant",
+        "aliases": [
+          "retailer",
+          "purchase_assistant"
+        ],
+        "url": "retailer"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_products",
+      "get_invoice"
+    ],
+    "bridge": "./bridge/action-bridge.html"
+  }
+}

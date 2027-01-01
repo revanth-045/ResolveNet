@@ -1,0 +1,28 @@
+.orbitShop{background:white;border:1px solid #d5e2dc;border-radius:18px;margin:20px 0;padding:16px;color:#163832;font:15px/1.45 system-ui;text-align:left}
+.orbitShop fieldset{min-width:0;border:none;padding:0;margin:14px 0 0}
+.orbitShop .osRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.orbitShop button{background:#135e52;color:white;font:600 14px system-ui;border:none;padding:9px 13px;border-radius:10px;width:auto;cursor:pointer;margin:0}
+.orbitShop button:hover{filter:brightness(.85)}
+.orbitShop button:disabled{opacity:.55;cursor:default}
+.orbitShop .osAlt{color:#145847;background:#e0f2e9}
+.orbitShop .osTitle,.orbitShop .osLink,.orbitShop a{background:none;color:#105c4e;padding:4px 0;text-align:left;font-size:14px;text-decoration:underline}
+.orbitShop .osTitle{font-size:19px;text-decoration:none}
+.orbitShop small{display:block;font:400 13px/1.5 system-ui;color:#526762;margin:4px 0}
+.orbitShop input,.orbitShop select{margin:0;background:white;color:#173831;border:1px solid #b8cec6;border-radius:10px;font:15px system-ui;padding:11px;min-width:0;width:100%}
+.orbitShop .osRow input{flex:1 1 240px}
+.orbitShop label{display:block;margin:12px 0;font-size:14px}
+.orbitShop [role=status]{color:#92450a;font-weight:600;margin:10px 0}
+.osLayout{display:grid;grid-template-columns:1fr minmax(270px,31%);gap:16px;align-items:start}
+.osProducts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+.osProducts article,.osCart{border:1px solid #dce5df;padding:14px;border-radius:14px}
+.osProducts article{display:flex;flex-direction:column;gap:4px}
+.osProducts article .osRow{margin-top:auto}
+.osProducts svg{width:100%;height:92px;stroke:currentColor;stroke-width:2;stroke-linejoin:round;fill:none;padding:17px;background:#e6efec;border-radius:10px;margin-bottom:6px}
+.osProducts article:nth-child(3n) svg{background:#fbefda;color:#964f29}
+.osProducts article:nth-child(3n + 2) svg{background:#ededff;color:#464983}
+.osCart{background:#f5f8f5;overflow-wrap:anywhere}
+.osCart button{margin:4px 4px 4px 0}
+.osCart .osRow{gap:3px}
+.osItem{border-top:1px solid #d5e2dc;padding:10px 0;margin-top:8px}
+@media(max-width:720px){.osLayout{display:flex;flex-direction:column}.osCart,.osProducts{width:100%}.osCart:focus-within{scroll-margin-top:12px}.orbitShop{padding:10px}.osProducts{grid-template-columns:repeat(2,minmax(0,1fr))}.osProducts article{padding:9px}}
+@media(max-width:720px){.osPending .osCart{order:-1}}

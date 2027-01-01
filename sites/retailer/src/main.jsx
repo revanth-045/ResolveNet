@@ -1,3 +1,4 @@
+import Shop from '../../shop/Shop.jsx'
 import {Coverage} from './Coverage'
 import {createRoot} from 'react-dom/client'
 import {useState, useEffect, useRef} from 'react'
@@ -46,8 +47,9 @@ function Purchases() {
   },[])
 
   return <>
-    <header><div className="wrap"><strong>◉ Orbit</strong><span>Demo account · Arun Rao</span></div></header>
+    <header><div className="wrap"><strong>◉ Orbit</strong><span>Sample invoices · Arun Rao</span></div></header>
     <main className="wrap">
+      <Shop/>
       <h1>My purchases</h1>
       <p>Select a laptop to view its invoice and serial number.</p>
       <div className="grid">

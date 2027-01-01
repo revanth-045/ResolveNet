@@ -12,7 +12,8 @@
       "sample_queries": [
         "Which laptops did I buy?",
         "Show the invoice for my Orbit Air 14.",
-        "Check my Air 14 for a display defect."
+        "Check my Air 14 for a display defect.",
+        "Find earphones under \u20b91,000"
       ]
     }
   ],
@@ -70,7 +71,8 @@
     "module": "./site-actions.js",
     "agentTools": [
       "get_products",
-      "get_invoice"
+      "get_invoice",
+      "accessories"
     ],
     "bridge": "./bridge/action-bridge.html"
   }

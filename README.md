@@ -55,3 +55,11 @@ Run sh scripts/check.sh in a second terminal while the seven sites are running. 
 GitHub Actions builds the sites, runs the application tests and runs the Cognizant checker against all seven local origins with scripted model responses. The workflow also saves a dashboard screenshot using fictional data. Public URL and live model checks remain separate.
 
 The Render Blueprint in render.yaml targets free demo instances. See [hosting notes](docs/DEPLOYMENT.md) for cold starts and storage limitations.
+
+## Shop accessories
+
+Expand **Shop accessories** on ResolveNet or open Orbit Store on port 3001. Try “add wired earphones under ₹1,000”. Search works without a provider. Ask AI sends the request and matching catalogue entries to the configured provider. Both agents can read stock with website_accessories and suggest a SKU. Only a shopper can approve cart changes or submit the pickup form.
+
+Create a fictional shopping account using a disposable password of at least 10 characters. Sign in separately on each origin with the same username to see the same retailer cart. Refresh after changes in another tab. The sample laptop invoices are independent of shopping accounts.
+
+The retailer owns inventory, carts and pickup receipts. Sessions last two hours. Prices and stock are checked on the server. The store is a demo with ephemeral SQLite storage, five units per item per cart, and no payment or physical fulfillment. Do not use real personal details. For deployment set RESOLVE_ORIGINS with the dashboard first, retailer second. Deploy both services together.

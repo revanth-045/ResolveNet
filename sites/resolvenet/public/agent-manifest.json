@@ -11,7 +11,8 @@
       "description": "Verify purchases and compare demo laptop repair and pickup options.",
       "sample_queries": [
         "Is the repair API online?",
-        "Help me compare laptop repairs."
+        "Help me compare laptop repairs.",
+        "Find earphones under \u20b91,000"
       ]
     }
   ],
@@ -73,7 +74,8 @@
     "version": 1,
     "module": "./site-actions.js",
     "agentTools": [
-      "check_api"
+      "check_api",
+      "accessories"
     ],
     "bridge": "./bridge/action-bridge.html"
   }

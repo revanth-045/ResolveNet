@@ -12,6 +12,20 @@ export function getInvoice({invoice_id}) {
 
 export function registerActions(actions) {
   actions.register({
+    name:'accessories', effect:'read',
+    description:'Read Orbit accessories, device fit, stock and prices in INR. No account data.',
+    inputSchema:{type:'object',properties:{suggest_sku:{type:'string',description:'Only after a catalogue lookup and explicit request to add one exact item, suggest that SKU for user confirmation.'}},additionalProperties:false},
+    execute:async({suggest_sku}={})=>{
+      const response=await fetch('/api/shop/catalog',{cache:'no-store',signal:AbortSignal.timeout(30000)})
+      if(!response.ok)throw Error('Orbit Store unavailable')
+      const products=await response.json()
+      const available=products.filter(p=>p.stock>0)
+      const item=available.find(p=>p.sku===suggest_sku)
+      window.dispatchEvent(new CustomEvent('orbit-shop',{detail:item}))
+      return {products:available,awaiting_confirmation:item?.sku}
+    }
+  })
+  actions.register({
     name: 'get_products', effect: 'read',
     description: 'List purchased laptop models, purchase dates and invoice IDs for this demo account.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },

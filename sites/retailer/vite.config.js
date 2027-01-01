@@ -14,6 +14,7 @@ function discoveryHeaders(server) {
 }
 
 export default defineConfig({
+  resolve: { dedupe: ['react','react-dom'] },
   plugins: [react(), tailwindcss(), {
     name: 'public-agent-discovery',
     configureServer: discoveryHeaders,

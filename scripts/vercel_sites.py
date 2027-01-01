@@ -28,8 +28,9 @@ if __name__ == '__main__':
     path = ROOT/'vercel.json'
     if '--configure' in sys.argv:
         path.write_text(json.dumps(config,indent=2)+'\n')
-    else:
+    elif '--check' in sys.argv:
         assert json.loads(path.read_text())==config
+    else:
         for service in SERVICES:
             target = ROOT/'dist'/service
             render(ROOT/'sites', service, target, urls)

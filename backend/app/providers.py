@@ -41,15 +41,19 @@ class Reservation(BaseModel):
     approved: StrictBool
 
 
-def create(provider, directory=None):
+def create(provider, directory=None, *, cloud=False):
     name, area, price, days = PROVIDERS[provider]
     folder = directory or Path(__file__).resolve().parents[1] / "data"
-    folder.mkdir(exist_ok=True, parents=True)
+    if not cloud:
+        folder.mkdir(exist_ok=True, parents=True)
     path = folder / (provider + ".sqlite3")
     app = FastAPI(title=name)
     pickup = provider == "courier"
 
     def connect():
+        if cloud:
+            from .cloud_db import CloudStore
+            return CloudStore(provider)
         db = sqlite3.connect(path)
         db.row_factory = sqlite3.Row
         return db

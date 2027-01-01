@@ -1,4 +1,5 @@
 """Fictional manufacturer registry. No access to retailer storage."""
+import os
 import sqlite3
 from contextlib import closing
 from datetime import date
@@ -8,7 +9,7 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
-DB = Path(__file__).resolve().parents[2] / "data" / "manufacturer.sqlite3"
+DB = Path(os.getenv("RESOLVE_FIXTURES", Path(__file__).resolve().parents[2] / "data")) / "manufacturer.sqlite3"
 app = FastAPI(title="Orbit Care • demo warranty service")
 
 

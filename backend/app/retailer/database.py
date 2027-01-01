@@ -1,10 +1,11 @@
 """SQLite storage owned by the retailer service."""
+import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-DATABASE_PATH = Path(__file__).resolve().parents[2] / "data" / "retailer.sqlite3"
+DATABASE_PATH = Path(os.getenv("RESOLVE_FIXTURES", Path(__file__).resolve().parents[2] / "data")) / "retailer.sqlite3"
 
 
 @contextmanager

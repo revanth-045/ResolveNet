@@ -1,4 +1,5 @@
 """Orbit demo store. Prices, inventory and cart ownership are retailer-only."""
+import os
 import hashlib
 import hmac
 import json
@@ -36,15 +37,28 @@ CREATE TABLE IF NOT EXISTS pickups(id TEXT PRIMARY KEY,handle TEXT,receipt TEXT)
 """
 
 
-def store():
+def local_store():
     DATABASE_PATH.parent.mkdir(exist_ok=True, parents=True)
     # FastAPI may schedule successive synchronous dependencies on different threads.
     with closing(sqlite3.connect(DATABASE_PATH, check_same_thread=False)) as db, db:
         db.row_factory = sqlite3.Row
-        db.executescript(SCHEMA)
-        db.executemany("INSERT OR IGNORE INTO inventory VALUES(?,?,?,?,?,?)", PRODUCTS)
-        db.commit()
+        initialize_store(db)
         yield db
+
+
+def store():
+    if os.getenv("RESOLVE_POSTGRES") == "1":
+        from ..cloud_db import CloudStore
+        with closing(CloudStore("retailer")) as db, db:
+            yield db
+        return
+    yield from local_store()
+
+
+def initialize_store(db):
+    db.executescript(SCHEMA)
+    db.executemany("INSERT OR IGNORE INTO inventory VALUES(?,?,?,?,?,?)", PRODUCTS)
+    db.commit()
 
 
 class Form(BaseModel):
@@ -159,7 +173,7 @@ def checkout(form: Checkout, user=Depends(owner), db=Depends(store)):
             raise HTTPException(409, "An item sold out. Refresh and edit the cart.")
     tomorrow = datetime.now(timezone(timedelta(hours=5, minutes=30))).date() + timedelta(days=1)
     order.update(date=tomorrow.isoformat(), id="ORB-"+secrets.token_hex(6).upper(), location=form.location, slot=form.slot)
-    db.execute("INSERT INTO pickups VALUES(?,?,?)", (order["id"], user, json.dumps(order)))
+    db.execute("INSERT INTO pickups(id,handle,receipt) VALUES(?,?,?)", (order["id"], user, json.dumps(order)))
     db.execute("DELETE FROM basket WHERE handle=?", (user,))
     db.commit()
     return cart(user, db)

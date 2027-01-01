@@ -1,6 +1,6 @@
 export async function api(path, body) {
   const response=await fetch('/api/'+path,{method:body?'POST':'GET',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)})
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)})
   if(!response.ok) throw Error('Provider could not verify this request ('+response.status+').')
   return response.json()
 }

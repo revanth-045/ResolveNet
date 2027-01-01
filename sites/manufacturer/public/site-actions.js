@@ -1,7 +1,7 @@
 export async function checkCoverage({serial_number, purchased_on, issue}) {
   const response = await fetch('/api/manufacturer/coverage', {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({serial_number,purchased_on,issue}), signal:AbortSignal.timeout(7000)
+    body:JSON.stringify({serial_number,purchased_on,issue}), signal:AbortSignal.timeout(16000)
   })
   if (!response.ok) throw Error('Unable to verify the supplied details.')
   return response.json()

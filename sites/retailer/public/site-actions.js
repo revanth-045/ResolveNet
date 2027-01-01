@@ -1,5 +1,5 @@
 async function read(path) {
-  const response = await fetch('/api/retailer/' + path, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+  const response = await fetch('/api/retailer/' + path, { cache: 'no-store', signal: AbortSignal.timeout(16000) })
   if (!response.ok) throw new Error(response.status === 404 ? 'Invoice not found' : 'Retailer unavailable')
   return response.json()
 }

@@ -4,7 +4,7 @@
   "installCommand": "echo Site dependencies installed by build.sh",
   "outputDirectory": "dist",
   "regions": [
-    "bom1"
+    "sin1"
   ],
   "functions": {
     "api/index.py": {

@@ -17,9 +17,16 @@ export const repairSites=extra=>Object.keys(directory).filter(key=>
 // Intersect the site's current trust policy with explicit consent and live tools.
 export async function discover(ids,log,send=fetch){
   const get=async url=>{
-    const response=await send(url,{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(4500)})
-    if(!response.ok)throw Error('Unavailable manifest')
-    return response.json()
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const response=await send(url,{cache:'no-cache',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(12000)})
+        if(response.ok)return await response.json()
+        if(response.status<500)break
+      }catch{
+        // Retry only public metadata. The trust and capability checks still apply.
+      }
+    }
+    throw Error('Unavailable manifest')
   }
   const policy=await get('/agent-manifest.json')
   const found=await Promise.all(ids.map(async id=>{
@@ -48,7 +55,7 @@ export async function discover(ids,log,send=fetch){
 // changing this module. Read our own public files only until visitor consent.
 export async function loadPublishedRepairs(send=fetch){
   const [manifest,network]=await Promise.all(['/agent-manifest.json','/resolvenet.network.json'].map(async path=>{
-    const response=await send(path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(3000)})
+    const response=await send(path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})
     if(!response.ok)throw Error('Directory unavailable')
     return response.json()
   }))

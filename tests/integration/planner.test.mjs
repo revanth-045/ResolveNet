@@ -111,3 +111,14 @@ test('new optional repair links require trust, a role label and network membersh
   assert.ok(!repairSites(false).includes('other_shop'))
   assert.ok(!repairSites(true).includes('unknown'))
 })
+test('discovery retries transient courier errors while still enforcing the published toolbox',async()=>{
+  let attempts=0
+  const send=async url=>{
+    if(url.startsWith('/'))return Response.json({allowed_peers:['http://localhost:3005']})
+    if(url.endsWith('network.json'))return Response.json({tools:[{name:'website_quote',toolbox:'website_quote'}]})
+    if(++attempts===1)throw Error('timeout')
+    return Response.json({networks:[{name:'courier',hocon:'./courier.network.json'}],actions:{agentTools:['quote']}})
+  }
+  assert.deepEqual(await discover(['courier'],noop,send),['courier'])
+  assert.equal(attempts,2)
+})

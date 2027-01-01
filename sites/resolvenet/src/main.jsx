@@ -90,8 +90,18 @@ function App({tools:[planner,peer,booking,intelligence]}){
    locked.current=true;setBusy(true);setError('');setEvents([])
    try{
      if(!form.consent)throw Error('Approve sharing before connecting.')
-     await peer.prepare(['retailer','manufacturer','courier',...planner.repairSites(form.extra||form.backup)],log)
-     const p=await planner.planRepair(form,peer.query,log,live?intelligence.liveRouter(coordinator(),log):null,planner.discover)
+     const providers=[...planner.repairSites(form.extra||form.backup),'courier']
+     if(!location.hostname.endsWith('.vercel.app'))
+       await peer.prepare(['retailer','manufacturer',...providers],log)
+     // Fetch public capabilities concurrently with purchase and warranty checks.
+     // No customer information is included in discovery.
+     const verified=planner.discover(providers,log).catch(()=>null)
+     const discover=async ids=>{
+       const available=await verified
+       if(!available)throw Error('Provider directory unavailable. Please retry.')
+       return ids.filter(id=>available.includes(id))
+     }
+     const p=await planner.planRepair(form,peer.query,log,live?intelligence.liveRouter(coordinator(),log):null,discover)
      setPlan(p);setFollow('');setSlot(form.window==='any'?p.pickup.slots[0]:p.pickup.slots.find(t=>t.includes(form.window==='morning'?'09–':'14–'))||'');setChosen(planner.ranked(p,form.budget,form.priority)[0]?.provider||'')
    }catch(err){setError(err.message)}
    finally{locked.current=false;setBusy(false)}

@@ -18,7 +18,7 @@ for service, host in hosts.items():
 
 config = dict(framework=None, buildCommand='sh scripts/build.sh && python3 scripts/vercel_sites.py',
               installCommand='echo Site dependencies installed by build.sh',
-              outputDirectory='dist',regions=['bom1'],
+              outputDirectory='dist',regions=['sin1'],
               functions={'api/index.py':{'includeFiles':'backend/{app/**,deployment.py}','excludeFiles':'sites/**'}},
               headers=[
                   dict(source='/api/:path*',headers=[dict(key='Cache-Control',value='no-store')]),

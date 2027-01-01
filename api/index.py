@@ -13,7 +13,8 @@ from starlette.concurrency import run_in_threadpool
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from deployment import SERVICES, origins
 
-urls = origins(os.environ["RESOLVE_ORIGINS"])
+default_origins = ",".join(f"https://rn045-{name}-a71c.vercel.app" for name in SERVICES)
+urls = origins(os.environ.setdefault("RESOLVE_ORIGINS", default_origins))
 hosts = dict(zip([u[8:] for u in urls], SERVICES))
 os.environ["RESOLVE_POSTGRES"] = "1"
 # Only immutable fictional purchase and warranty fixtures are recreated locally.

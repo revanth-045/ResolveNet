@@ -1,0 +1,185 @@
+{
+  "framework": null,
+  "buildCommand": "sh scripts/build.sh && python3 scripts/vercel_sites.py",
+  "installCommand": "echo Site dependencies installed by build.sh",
+  "outputDirectory": "dist",
+  "regions": [
+    "bom1"
+  ],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/{app/**,deployment.py}",
+      "excludeFiles": "sites/**"
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/:file(.*\\.json)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-resolvenet-a71c.vercel.app"
+        }
+      ],
+      "destination": "/resolvenet/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-resolvenet-a71c.vercel.app"
+        }
+      ],
+      "destination": "/resolvenet/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-retailer-a71c.vercel.app"
+        }
+      ],
+      "destination": "/retailer/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-retailer-a71c.vercel.app"
+        }
+      ],
+      "destination": "/retailer/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-manufacturer-a71c.vercel.app"
+        }
+      ],
+      "destination": "/manufacturer/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-manufacturer-a71c.vercel.app"
+        }
+      ],
+      "destination": "/manufacturer/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-east-a71c.vercel.app"
+        }
+      ],
+      "destination": "/east/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-east-a71c.vercel.app"
+        }
+      ],
+      "destination": "/east/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-west-a71c.vercel.app"
+        }
+      ],
+      "destination": "/west/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-west-a71c.vercel.app"
+        }
+      ],
+      "destination": "/west/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-courier-a71c.vercel.app"
+        }
+      ],
+      "destination": "/courier/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-courier-a71c.vercel.app"
+        }
+      ],
+      "destination": "/courier/:path+"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-central-a71c.vercel.app"
+        }
+      ],
+      "destination": "/central/index.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "rn045-central-a71c.vercel.app"
+        }
+      ],
+      "destination": "/central/:path+"
+    }
+  ]
+}

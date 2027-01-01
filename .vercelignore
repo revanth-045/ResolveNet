@@ -1,0 +1,9 @@
+backend/data
+backend/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.sqlite*
+**/*.db
+**/.env*
+*.zip

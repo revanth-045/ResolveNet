@@ -49,3 +49,40 @@ def test_order(shop):
     assert not result["items"] and result["orders"][0]["total"] == 1298
     assert shop.post("checkout", json=data, headers=a).status_code == 409
     assert next(i for i in shop.get("catalog").json() if i["sku"]=="wired")["stock"] == 14
+
+
+def test_guest_sessions(shop):
+    def guest():
+        return {"Authorization": "Bearer "+shop.post("auth/guest").json()["token"]}
+    first, second = guest(), guest()
+    assert shop.get("auth/me", headers=first).json()["label"] == "Guest"
+    assert shop.put("cart", headers=first, json=dict(sku="wired",qty=1)).json()["total"] == 649
+    assert shop.get("cart", headers=second).json()["total"] == 0
+    shop.post("logout", headers=first)
+    assert shop.get("cart", headers=first).status_code == 401
+    assert shop.get("cart", headers=second).status_code == 200
+
+
+def test_google_sessions(shop, monkeypatch):
+    from google.oauth2 import id_token
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    def login():
+        return shop.post("auth/google", json={"credential":"mock"})
+    assert login().status_code == 503
+    monkeypatch.setenv("GOOGLE_CLIENT_ID","demo")
+    def invalid(*args):
+        raise ValueError()
+    monkeypatch.setattr(id_token, "verify_oauth2_token", invalid)
+    assert login().status_code == 401
+    claims = dict(iss="accounts.google.com",sub="123",aud="wrong")
+    monkeypatch.setattr(id_token, "verify_oauth2_token", lambda *args:claims)
+    assert login().status_code == 401
+    claims["aud"]="demo"
+    def headers():
+        return {"Authorization":"Bearer "+login().json()["token"]}
+    first=headers()
+    assert shop.put("cart", headers=first, json=dict(sku="wired",qty=1)).json()["total"] == 649
+    shop.post("logout", headers=first)
+    assert shop.get("cart", headers=headers()).json()["total"] == 649
+    claims["sub"]="456"
+    assert shop.get("cart", headers=headers()).json()["total"] == 0

@@ -20,6 +20,7 @@ def site_path(sites,key):
 
 def render(sites,key,target,urls):
     shutil.copytree(site_path(sites,key),target)
+    shutil.copyfile(sites/"account.js", target/"account.js")
     for file in target.rglob('*'):
         if not file.is_file() or file.suffix not in {'.js','.html','.json','.hocon'} or 'runtime' in file.relative_to(target).parts:
             continue

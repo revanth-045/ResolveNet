@@ -8,6 +8,7 @@ WORKDIR /app
 COPY backend/requirements.txt ./backend/
 RUN pip install --no-cache-dir -r backend/requirements.txt tzdata
 COPY backend ./backend
+COPY sites/account.js ./sites/account.js
 COPY --from=web /app/sites/resolvenet/dist ./sites/resolvenet/dist
 COPY --from=web /app/sites/retailer/dist ./sites/retailer/dist
 COPY --from=web /app/sites/manufacturer/dist ./sites/manufacturer/dist

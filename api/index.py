@@ -15,6 +15,9 @@ from deployment import SERVICES, origins
 
 default_origins = ",".join(f"https://rn045-{name}-a71c.vercel.app" for name in SERVICES)
 urls = origins(os.environ.setdefault("RESOLVE_ORIGINS", default_origins))
+# Public Google web client ID, restricted to the seven production origins.
+if urls == default_origins.split(","):
+    os.environ.setdefault("GOOGLE_CLIENT_ID", "101885340921-7lrfe4e425h5ul8g9h73nu4a4j5fkile.apps.googleusercontent.com")
 hosts = dict(zip([u[8:] for u in urls], SERVICES))
 os.environ["RESOLVE_POSTGRES"] = "1"
 # Only immutable fictional purchase and warranty fixtures are recreated locally.

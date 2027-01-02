@@ -115,16 +115,75 @@ def account(action: Literal["register", "login"], form: Credentials, request: Re
             db.execute("INSERT INTO shoppers VALUES(?,?,?)", (form.handle, salt, digest))
         elif not row or not hmac.compare_digest(digest, row["digest"]):
             raise HTTPException(401, "Check your username and password.")
-        token = secrets.token_urlsafe(32)
-        db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
-        db.execute("INSERT INTO sessions VALUES(?,?,?)",
-                   (hashlib.sha256(("Bearer "+token).encode()).hexdigest(), form.handle, now+7200))
-        db.commit()
-    return {"token": token}
+        return issue_session(db, form.handle)
+
+
+def label(handle):
+    if handle.startswith("guest:"):
+        return "Guest"
+    if handle.startswith("google:"):
+        return "Google account"
+    return handle
+
+
+def issue_session(db, handle):
+    now = int(time.time())
+    token = secrets.token_urlsafe(32)
+    for table in ("basket", "pickups"):
+        db.execute(f"DELETE FROM {table} WHERE handle IN (SELECT handle FROM sessions WHERE expires<=? AND handle LIKE ?)", (now, "guest:%"))
+    db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
+    db.execute("INSERT INTO sessions VALUES(?,?,?)",
+               (hashlib.sha256(("Bearer "+token).encode()).hexdigest(), handle, now+7200))
+    db.commit()
+    return {"token": token, "label": label(handle)}
+
+
+@shop.get("/auth/me")
+def me(user=Depends(owner)):
+    return {"label": label(user)}
+
+
+@shop.post("/auth/guest")
+def guest(db=Depends(store)):
+    db.execute("BEGIN IMMEDIATE")
+    return issue_session(db, "guest:"+secrets.token_hex(20))
+
+
+@shop.get("/auth/config")
+def config():
+    return {"client_id": os.getenv("GOOGLE_CLIENT_ID", "").strip()}
+
+
+class GoogleLogin(Form):
+    credential: str = Field(min_length=1, max_length=8192)
+
+
+@shop.post("/auth/google")
+def google_login(form: GoogleLogin, db=Depends(store)):
+    from google.auth import exceptions
+    from google.auth.transport.requests import Request as GoogleRequest
+    from google.oauth2.id_token import verify_oauth2_token
+    client = config()["client_id"]
+    if not client:
+        raise HTTPException(503, "Google sign-in is not configured.")
+    try:
+        claims = verify_oauth2_token(form.credential, GoogleRequest(), client)
+    except exceptions.TransportError:
+        raise HTTPException(503, "Google is unavailable. Try again later.")
+    except (ValueError, exceptions.GoogleAuthError):
+        raise HTTPException(401, "Invalid Google sign-in.")
+    subject = claims.get("sub")
+    if not isinstance(subject, str) or not subject or claims.get("aud") != client or claims.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(401, "Invalid Google identity.")
+    db.execute("BEGIN IMMEDIATE")
+    return issue_session(db, "google:"+hashlib.sha256(subject.encode()).hexdigest())
 
 
 @shop.post("/logout")
 def logout(request: Request, db=Depends(store)):
+    db.execute("BEGIN IMMEDIATE")
+    for table in ("basket", "pickups"):
+        db.execute(f"DELETE FROM {table} WHERE handle IN (SELECT handle FROM sessions WHERE key=? AND handle LIKE ?)", (key(request), "guest:%"))
     db.execute("DELETE FROM sessions WHERE key=?", (key(request),))
     db.commit()
 
@@ -145,7 +204,7 @@ def summary(db, user):
 @shop.get("/cart")
 def cart(user=Depends(owner), db=Depends(store)):
     orders = db.execute("SELECT receipt FROM pickups WHERE handle=? ORDER BY rowid DESC LIMIT 5", (user,))
-    return dict(handle=user, orders=[json.loads(r[0]) for r in orders], **summary(db, user))
+    return dict(handle=label(user), orders=[json.loads(r[0]) for r in orders], **summary(db, user))
 
 
 @shop.put("/cart")

@@ -29,7 +29,7 @@ export default function Shop({dashboard=false,ask,settings}) {
  const panel=useRef(null)
  const api=(dashboard?store:'')+'/api/shop'
  function forget(){
-   setToken(null);sessionStorage.removeItem(session);setCart(null);setReview(false)
+   setToken(null);sessionStorage.removeItem(session);window.dispatchEvent(new Event("orbit-account"));setCart(null);setReview(false)
  }
  async function call(path,data,auth=token){
    const headers={}
@@ -37,6 +37,7 @@ export default function Shop({dashboard=false,ask,settings}) {
    if(auth&&path!='/catalog')headers.Authorization='Bearer '+auth
    const response=await fetch(api+path,{method:data?(path==='/cart'?'PUT':'POST'):'GET',
      headers,body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(35000),cache:'no-store',redirect:'error'})
+   if(auth && path!='/catalog' && sessionStorage.getItem(session)!==auth)throw Error('Session changed.')
    if(response.status===401&&auth)forget()
    if(response.status>=500)throw Error('Orbit Store is waking up. Retry shortly.')
    const value=await response.json()
@@ -54,6 +55,16 @@ export default function Shop({dashboard=false,ask,settings}) {
    if(token)setCart(await call('/cart'))
  }
  useEffect(()=>{if(open)run(refresh)},[open])
+ useEffect(()=>{
+   function changed(){
+     const next=sessionStorage.getItem(session)
+     setCart(null);setReview(false);setToken(next);say('')
+     if(!next)pick(null)
+     else call('/cart',null,next).then(setCart).catch(e=>say(e.message))
+   }
+   window.addEventListener('rn-session',changed)
+   return ()=>window.removeEventListener('rn-session',changed)
+ },[])
  useEffect(()=>{
    function reveal(event){
      show(true)
@@ -89,7 +100,7 @@ export default function Shop({dashboard=false,ask,settings}) {
    const data=Object.fromEntries(new FormData(e.currentTarget))
    run(async()=>{
      const account=await call(register?'/account/register':'/account/login',data,null)
-     sessionStorage.setItem(session,account.token);setToken(account.token)
+     sessionStorage.setItem(session,account.token);setToken(account.token);window.dispatchEvent(new Event("orbit-account"))
      const saved=await call('/cart',null,account.token);setCart(saved)
      if(pending)say('Signed in. Confirm the selected item below.')
    })
@@ -121,13 +132,20 @@ export default function Shop({dashboard=false,ask,settings}) {
     <article key={p.sku}><svg viewBox="0 0 48 48" aria-hidden="true"><path d={shapes[p.kind]}/></svg>
     <strong>{p.name}</strong><small>{p.fit}</small><div className="osRow"><b>{money(p.price)}</b>
     <button disabled={!p.stock||qty(cart,p)>=Math.min(5,p.stock)} onClick={()=>{
-      if(!cart){pick(p);say('Sign in to add '+p.name);panel.current.querySelector('input[name=handle]')?.focus()}
+      if(!cart){pick(p);say('Continue as guest or sign in to add '+p.name);panel.current.querySelector('input[name=handle]')?.focus()}
       else run(()=>change(p,qty(cart,p)+1))
     }}>{!p.stock?'Sold out':qty(cart,p)?'Add +1':'Add'}</button></div></article>)}</div>
    <div className="osCart"><strong>Shopping cart {cart&&'· '+cart.handle}</strong>
    <small>Fictional orders only. Use a new demo password. Data can reset on restart.</small>
    {!cart?<form onSubmit={login}>
      {pending&&<p>{pending.name} · {money(pending.price)}</p>}
+     <button type="button" disabled={busy} onClick={()=>run(async()=>{
+       const data=await call('/auth/guest',{},null)
+       sessionStorage.setItem(session,data.token)
+       window.dispatchEvent(new Event('orbit-account'))
+       window.dispatchEvent(new Event('rn-session'))
+     })}>Continue as guest</button>
+     <button type="button" onClick={()=>window.dispatchEvent(new Event('rn-login'))}>Google sign-in options</button>
      <label>Username<input name="handle" autoComplete="username" required pattern="[a-z0-9_]{3,24}" title="3–24 lowercase letters, numbers or underscores"/></label>
      <label>Password<input name="password" type="password" required minLength={10} maxLength={100} placeholder="At least 10 characters" autoComplete={register?'new-password':'current-password'}/></label>
      <button>{register?'Create demo account':'Sign in'}</button>

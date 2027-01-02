@@ -50,7 +50,13 @@ def make_site(key):
         app.state.assets=tempfile.TemporaryDirectory(prefix='resolve-')
         folder=Path(app.state.assets.name)/key
         render(SITES,key,folder,URLS)
-    app.mount('/',StaticFiles(directory=folder,html=True))
+    if not PUBLIC:
+        from fastapi.responses import FileResponse
+
+        @app.get("/account.js")
+        def account_script():
+            return FileResponse(SITES/"account.js")
+    app.mount('/', StaticFiles(directory=folder,html=True))
     return app
 
 

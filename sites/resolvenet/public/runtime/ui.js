@@ -436,11 +436,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const chatHtml = `
     <div class="ns-chat">
       <div class="ns-msgs" id="ns-msgs">
-        <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
+        <div class="ns-msg bot">Hi! I can help with repairs or find accessories at Orbit Store. Use fictional details only.</div>
       </div>
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
-        <input id="ns-input" class="ns-input" placeholder="Type a request…" />
+        <input id="ns-input" class="ns-input" placeholder="Ask ResolveNet…" aria-label="Chat message" />
         <button id="ns-send" class="ns-send">Send</button>
         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
       </div>
@@ -653,6 +653,31 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     }
     text = (text || "").trim();
     if (!text || activeTurnStream) return false;
+    // A direct catalogue lookup needs no language model or account data.
+    if (!interaction && /\b(earphones?|earbuds?|headphones?|chargers?|phone covers?|screen guards?|phone cases?|usb cables?)\b/i.test(text)
+        && !/\b(repair|compare|recommend|why|explain|book|warranty|order|buy|cart)\b/i.test(text)) {
+      actionSubmissionBusy = true;
+      input.value = "";
+      input.disabled = sendBtn.disabled = newChatBtn.disabled = true;
+      addBubble(msgs, "user", text);
+      const pending = addBubble(msgs, "bot", "Checking Orbit Store…");
+      try {
+        const {lookupAccessories} = await import("../site-actions.js");
+        await lookupAccessories();
+        pending.remove();
+      } catch {
+        pending.textContent = "Orbit Store did not respond. Please retry.";
+      } finally {
+        actionSubmissionBusy = false;
+        input.disabled = sendBtn.disabled = newChatBtn.disabled = false;
+        input.focus();
+      }
+      return true;
+    }
+    if (needsByok) {
+      window.dispatchEvent(new Event("rn-config"));
+      return false;
+    }
     if (!await validateConfiguredModel()) return false;
     input.value = "";
     addBubble(msgs, "user", text);

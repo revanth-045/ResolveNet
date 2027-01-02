@@ -32,7 +32,7 @@ With the native server running and development dependencies installed, use `sh s
 
 ## Optional AI planning
 
-Open the dashboard on port 3000. Open AI settings and configure a model supporting tool calls. Select **Analyze with AI** on a fictional sample. Review the extracted fields, complete missing information or enter a follow-up such as “Increase my budget to ₹3,000 and prioritize price.” Confirm sharing and select **Find repair options**.
+Open the dashboard on port 3000. Open the chat bubble at bottom right, select the gear and enter a provider key. Simple accessory searches also work without a key. Select **Analyze with AI** on a fictional sample. Review the extracted fields, complete missing information or enter a follow-up such as “Increase my budget to ₹3,000 and prioritize price.” Confirm sharing and select **Find repair options**.
 
 Each analysis or follow-up uses one model request. A comparison can use up to four more. The model receives the text you enter and planning summaries including coverage and quote amounts. Never enter personal information. The coordinator does not add invoice or serial numbers to model prompts. Tool choices are restricted to eligible reads from the configured partners. The app supplies arguments, ranks results and separately asks for booking approval.
 

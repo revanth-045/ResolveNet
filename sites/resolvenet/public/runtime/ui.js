@@ -412,7 +412,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
           </div>
         </div>
       </details>
-      <div id="ns-profile-hint" class="ns-hint">
+      <div role="status" id="ns-profile-hint" class="ns-hint">
       </div>
     </div>`;
   const settingsHtml = `
@@ -1268,15 +1268,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (message) setProfileHint(message);
     refreshHint();
   };
-  const fetchAvailableModels = async (router, key) => {
+  const fetchAvailableModels = async (router, key, signal) => {
     if (!router || isMockRouter(router)) return null;
     // The model check must not send a visitor's key to the router this site pays for.
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
       const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
+        signal,
         cache: "no-store",
         headers: key ? { Authorization: `Bearer ${key}` } : {},
       });
+      if ([401,403,429].includes(response.status)) return { status: response.status };
       if (!response.ok) return null;
       const body = await response.json();
       const models = (Array.isArray(body?.data) ? body.data : [])
@@ -1353,13 +1355,53 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       addBubble(msgs, "bot", `⚠️ ${message}`);
       return false;
     }
-    if (!model) return true;
     if ((key || model) && byokRouter && isMockRouter(router)) {
       router = byokRouter;
       routerEl.value = router;
       refreshHint();
     }
-    const availableModels = await fetchAvailableModels(router, key);
+    // Never validate an edited draft when sending a message with the applied setup.
+    if (requireActiveKey) {
+      if (key !== (engine.byokKey || "") || model !== (engine.modelOverride || "") ||
+          router !== (engine.routerOverride || engine.top?.llm?.baseUrl || byokRouter || mockUrl)) {
+        root.querySelector(".ns-settings").open = true;
+        setProfileHint("Settings changed. Select Save and start before sending.", "warn");
+        return false;
+      }
+      return true;
+    }
+    if (router) {
+      try {
+        const url = new URL(router);
+        const local = ["localhost","127.0.0.1","[::1]"].includes(url.hostname);
+        if (url.username || url.password || url.hash || url.search ||
+            (url.protocol !== "https:" && !(local && url.protocol === "http:"))) throw Error();
+      } catch {
+        root.querySelector(".ns-settings-advanced").open = true;
+        setProfileHint("Enter an HTTPS provider base URL without credentials, query or fragment. HTTP is allowed on localhost.", "warn");
+        routerEl.focus();
+        return false;
+      }
+    }
+    const signal = AbortSignal.timeout(10000);
+    const availableModels = await fetchAvailableModels(router, key, signal);
+    if (routerEl.value.trim() !== router || keyEl.value.trim() !== key || normalizeModelName(modelEl.value) !== model) {
+      setProfileHint("Settings changed during the check. Select Save and start again.", "warn");
+      return false;
+    }
+    if (signal.aborted || availableModels?.status) {
+      const reason = signal.aborted ? "Model check timed out. Retry when the provider responds."
+        : availableModels.status === 429 ? "Provider rate limit reached. Retry later."
+        : "Provider denied access. Check your API key and provider URL.";
+      setProfileHint(reason, "warn");
+      return false;
+    }
+    if (!model) return true;
+    if (router.startsWith("https://generativelanguage.googleapis.com/") &&
+        availableModels?.includes(model.replace(/^models\//, ""))) {
+      modelEl.value = model.replace(/^models\//, "");
+      return true;
+    }
     if (!availableModels?.length || isPublishedModel(model, availableModels)) return true;
 
     const shown = availableModels.slice(0, 6);
@@ -1496,8 +1538,20 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       keyEl.focus();
       return;
     }
-    if (!await validateConfiguredModel(false)) return;
+    const apply = root.querySelector("#ns-apply");
+    apply.disabled = true;
+    apply.textContent = "Checking settings…";
+    try {
+      if (!await validateConfiguredModel(false)) {
+        profileHintEl.scrollIntoView({block:"nearest"});
+        return;
+      }
+    } finally {
+      apply.disabled = false;
+      apply.textContent = "Save and start";
+    }
     const saved = saveCurrentProfile();
+    if (!saved) return;
     // Key, router and model stay with this tab in session storage, never in the
     // query string. Boot reads them after the reload, so a setup that another tab
     // or port selects later cannot pair this tab's key with a different router.

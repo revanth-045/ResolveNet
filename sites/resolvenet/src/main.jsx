@@ -43,7 +43,7 @@ function App({tools:[planner,peer,booking,intelligence]}){
      setOrder(state.active)
      setForm(state.active?.form||initial)
      setText(examples[0])
-     setChosen('');setSlot('');setAi('');setLive(false);setPreview(false);edit()
+     setChosen('');setSlot('');setLive(false);setPreview(false);edit()
    }catch(err){setError(err.name==='Error'?err.message:'Could not save this booking. Check browser storage and retry.')}
  }
  const [modelChoice,setModelChoice]=useState('')
@@ -151,8 +151,11 @@ function App({tools:[planner,peer,booking,intelligence]}){
  function openAssistant(){
    const panel=document.getElementById('assistant')
    panel.open=true
+   const settings=panel.querySelector('.ns-settings')
+   if(settings)settings.open=true
    panel.querySelector('summary').focus({preventScroll:true})
-   panel.scrollIntoView({block:'start'})
+   const target=settings||panel
+   target.scrollIntoView({block:'start'})
  }
  function example(i){
    const goal=examples[i]
@@ -161,7 +164,18 @@ function App({tools:[planner,peer,booking,intelligence]}){
  }
  async function startChat(){
    setAi('Starting assistant…')
-   try{const runtime=await load('/runtime/index.js'); engine.current=(await runtime.boot('#agent-app',{originUrl:location.origin})).engine;setConnected(Boolean(engine.current.publisherFundedLLM||(engine.current.byokKey&&engine.current.byokKey!=='demo')));setGoogle(new URL(engine.current.top.llm.baseUrl,location.origin).hostname==='generativelanguage.googleapis.com');setAi('The repair form works without setup. For live chat and AI planning, connect your own provider here. Only enter fictional repair details.')}
+   try{
+     const runtime=await load('/runtime/index.js')
+     const {engine:active}=await runtime.boot('#agent-app',{originUrl:location.origin})
+     engine.current=active
+     const ready=Boolean(active.publisherFundedLLM||(active.byokKey&&active.byokKey!=='demo'))
+     setConnected(ready)
+     setGoogle(new URL(active.top.llm.baseUrl,location.origin).hostname==='generativelanguage.googleapis.com')
+     const model=active.modelOverride||active.top.network.config.llm_config.model_name
+     setAi(ready ? 'Configured model: '+model+'. Only enter fictional repair details.'
+       : 'The repair form works without setup. For live chat and AI planning, connect your own provider here. Only enter fictional repair details.')
+     if(document.getElementById('assistant')?.open)openAssistant()
+   }
    catch{setAi('Chat unavailable. The guided flow remains available.')}
  }
  return <>
@@ -190,7 +204,7 @@ function App({tools:[planner,peer,booking,intelligence]}){
  <textarea aria-label="Repair goal" value={text} onChange={e=>{resetGoal(e.target.value)}}/>
  <div className="chips">{['Covered repair','₹2,000 challenge','Cracked screen'].map((s,i)=><button key={s} type="button" onClick={()=>example(i)}>{s}</button>)}</div>
  {connected&&<>
- {google&&<label>Planning model<select value={modelChoice} onChange={e=>{setModelChoice(e.target.value);setLive(false);setFollow('');update({})}}><option value="">Saved Google model</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option></select></label>}
+ {google&&<label>Planning model<select value={modelChoice} onChange={e=>{setModelChoice(e.target.value);setLive(false);setFollow('');update({})}}><option value="">Saved Google model · {engine.current?.modelOverride||'default'}</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option></select></label>}
  <p>Optional AI sends your fictional request and planning details, including quote amounts, to your configured model. Uses API quota.</p>
  {live&&<input aria-label="Follow-up" placeholder="Change budget to ₹3,000" value={follow} onChange={e=>setFollow(e.target.value)}/>}
  <button type="button" className="outline" disabled={!(live?follow:text).trim()} onClick={analyze}>{analyzing?'Analyzing…':live?'Apply follow-up':'Analyze with AI'}</button>

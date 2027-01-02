@@ -653,6 +653,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     }
     text = (text || "").trim();
     if (!text || activeTurnStream) return false;
+    if (!interaction && /^(hi+|hey+|hello+|good (morning|afternoon|evening))[!.?\s]*$/i.test(text)) {
+      input.value = "";
+      addBubble(msgs, "user", text);
+      addBubble(msgs, "bot", "Hi! What can I help you with? Try “Find earphones under ₹800” or describe a laptop repair.");
+      return true;
+    }
     // A direct catalogue lookup needs no language model or account data.
     if (!interaction && /\b(earphones?|earbuds?|headphones?|chargers?|phone covers?|screen guards?|phone cases?|usb cables?)\b/i.test(text)
         && !/\b(repair|compare|recommend|why|explain|book|warranty|order|buy|cart)\b/i.test(text)) {

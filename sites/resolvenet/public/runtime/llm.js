@@ -126,12 +126,33 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
+      const request = () => fetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers,
         body: JSON.stringify(body),
         signal,
       });
+      let resp = await request();
+      // Retry only a rejected generation, never a stream, tool or whole turn.
+      if (resp.status === 503 && hostOf(this.baseUrl) === "generativelanguage.googleapis.com") {
+        const hint = resp.headers.get("Retry-After");
+        const delay = hint == null ? 1500 : /^\d+$/.test(hint)
+          ? Number(hint) * 1000 : Math.max(0, Date.parse(hint) - Date.now());
+        if (delay <= 5000) {
+          await resp.body?.cancel().catch(() => {});
+          signal.throwIfAborted();
+          await new Promise((resolve, reject) => {
+            const abort = () => { clearTimeout(timer); reject(signal.reason); };
+            const timer = setTimeout(() => {
+              signal.removeEventListener("abort", abort);
+              resolve();
+            }, delay);
+            signal.addEventListener("abort", abort, {once:true});
+          });
+          signal.throwIfAborted();
+          resp = await request();
+        }
+      }
       if (!resp.ok) {
         const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used

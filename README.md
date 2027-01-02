@@ -40,7 +40,7 @@ If analysis fails, review the fields and proceed in guided mode. If routing fail
 
 ## Tested walkthrough
 
-If a receipt is open, choose **Compare another plan** to preserve it. This preview disables booking. For a new fictional booking use **Start another request** instead. It removes the displayed receipt and keeps existing demo reservations.
+If a receipt is open, choose **Compare another plan** to preserve it. This preview disables booking. For a new fictional booking use **Start new request** instead. Open Saved bookings on the request form to return to a previous booking, including unverified requests.
 
 With the Google connection configured, choose **Gemini 3.5 Flash-Lite** in Planning model. This changes only the current planning session. Select **Analyze with AI**, then try “Keep my laptop and issue. Change budget to 1500 rupees, choose the cheapest option with afternoon pickup.” Apply the follow-up and review the fields before sharing. On the Air 14 display sample the December 2026 result was ByteCare at ₹199. Expand the activity log to see model dispatches or fallback.
 

@@ -7,9 +7,8 @@ const load=window.loadAgentModule
 const kit=Promise.all(['planner','peer','bookings','intelligence'].map(name=>load('/'+name+'.js')))
 const initial={invoice:'INV-26031',budget:2000,priority:'speed',issue:'display_fault',extra:false,backup:false,window:'any',consent:false}
 const cash=n=>'₹'+n.toLocaleString('en-IN')
-const key='resolvenet-local-booking-v1'
-const save=o=>localStorage.setItem(key,JSON.stringify(o))
-const read=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+import {loadBookings,save,switchBooking,reference} from './history.mjs'
+const read=()=>loadBookings().active
 const steps=['Request','Compare','Review','Receipt']
 const examples=['Fix my Air 14 display as soon as possible under ₹2,000','My Pro 16 display stopped working. Budget ₹2,000. Afternoon pickup.','My Air 14 screen cracked. Budget ₹3,000']
 function Laptop(){
@@ -33,7 +32,20 @@ function App({tools:[planner,peer,booking,intelligence]}){
  const [slot,setSlot]=useState('')
  const [review,setReview]=useState(false)
  const [preview,setPreview]=useState(false)
- const [order,setOrder]=useState(read)
+ const [stored]=useState(()=>{try{return loadBookings()}catch{return {active:null,saved:[]}}})
+ const [order,setOrder]=useState(stored.active)
+ const [savedOrders,setSavedOrders]=useState(stored.saved)
+ function changeRequest(target){
+   if(locked.current)return
+   try{
+     const state=switchBooking(order,target)
+     setSavedOrders(state.saved)
+     setOrder(state.active)
+     setForm(state.active?.form||initial)
+     setText(examples[0])
+     setChosen('');setSlot('');setAi('');setLive(false);setPreview(false);edit()
+   }catch(err){setError(err.name==='Error'?err.message:'Could not save this booking. Check browser storage and retry.')}
+ }
  const [modelChoice,setModelChoice]=useState('')
  const [connected,setConnected]=useState(false)
  const [google,setGoogle]=useState(false)
@@ -164,6 +176,12 @@ function App({tools:[planner,peer,booking,intelligence]}){
  <div className="progress">{steps.map((label,i)=><div className={i<=stage?'active':''} key={label}><i>{i<stage?'✓':i+1}</i>{label}</div>)}</div>
  <div className="columns">
  <div className="panel">
+ {!preview&&stage===0&&savedOrders.length>0&&<details className="callout">
+ <summary>Saved bookings ({savedOrders.length})</summary>
+ {savedOrders.map(o=><div className="line" key={reference(o)}>
+ <span>{o.model} · {cash(o.total)}<small>{reference(o)}</small></span>
+ <button className="outline" disabled={busy} onClick={()=>changeRequest(reference(o))}>View booking</button>
+ </div>)}</details>}
  {preview&&<div className="callout">Comparison only · Your saved receipt is unchanged. <button className="outline" disabled={busy} onClick={()=>{setPreview(false);setOrder(read());edit();setLive(false);setFollow('')}}>Return to receipt</button></div>}
  {stage===0&&<form onSubmit={compare}><fieldset disabled={busy}>
 
@@ -226,7 +244,8 @@ function App({tools:[planner,peer,booking,intelligence]}){
  {order.steps.map(s=><div className="line" key={s.provider}><span>{names[s.provider]}<small>{s.body.slot}</small><small>{s.receipt?.confirmation||s.body.reference}</small></span><b>{s.cancelled?'Cancelled':s.receipt?'Confirmed':s.rejected?'Declined':s.started?'Unverified':'Pending'}</b></div>)}
  {!complete&&!order.steps.some(s=>s.rejected)&&<button className="primary" disabled={busy} onClick={confirm}>Verify and resume</button>}
  {order.steps[1].rejected&&order.steps[0].receipt&&!order.steps[0].cancelled&&<button disabled={busy} className="outline" onClick={cancelPartial}>Cancel confirmed demo repair</button>}
- {(complete||order.steps[0].rejected||order.steps[0].cancelled)&&<><p>Starting over clears this local receipt. Existing demo reservations remain recorded.</p><button className="outline" onClick={()=>{if(read()?.steps[0].body.reference!==order.steps[0].body.reference){setError('Refresh to see the latest booking.');return}localStorage.removeItem(key);setOrder(null);edit();if(order.form)update(order.form,true)}}>Start another request</button></>}
+ <p>Starting a new request keeps this booking under Saved bookings on this browser. It won’t cancel a reservation.</p>
+ <button className="outline" disabled={busy} onClick={()=>changeRequest(null)}>Start new request</button>
  </>}
  {error&&<p role="alert">{error}</p>}
  </div>
